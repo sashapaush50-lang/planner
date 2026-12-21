@@ -410,7 +410,7 @@ const isLate=t=>t.due&&t.due<today()&&(t.status==='todo'||t.status==='doing'||!t
 /* ---------- rendering pieces ---------- */
 const evLi=e=>`<li><span class="time">${e.time?esc(e.time):'<span class="dot"></span>'}</span><button class="it" data-act="edit" data-c="events" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><small>${esc(nice(e.date))}${e.note?' · '+esc(e.note):''}</small></button></li>`;
 const taskLi=t=>`<li><button class="chip s-${esc(t.status||'todo')}${popId===t.id?' pop':''}" data-act="cycle" data-id="${esc(t.id)}" title="Змінити статус">${STATUS[t.status]||STATUS.todo}</button><button class="it" data-act="edit" data-c="tasks" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><small>${t.due?(isLate(t)?'<span class="late">прострочено · </span>':'')+'до '+esc(nice(t.due)):'без терміну'}${t.prio&&t.prio!=='low'?' · '+PRIO[t.prio]:''}</small></button></li>`;
-const moneyLi=m=>`<li><button class="it" data-act="edit" data-c="money" data-id="${esc(m.id)}"><b>${esc(m.note||KIND[m.kind])}</b><small>${esc(nice(m.date))}</small></button><span class="${m.kind==='inc'?'plus':'minus'}">${m.kind==='inc'?'+':'−'}${uah(m.amount)}</span></li>`;
+const moneyLi=m=>`<li><button class="it" data-act="edit" data-c="money" data-id="${esc(m.id)}"><b>${esc(m.note||KIND[m.kind])}</b><small>${esc(nice(m.date))}${m.src==='mono'?' · Монобанк':''}</small></button><span class="${m.kind==='inc'?'plus':'minus'}">${m.kind==='inc'?'+':'−'}${uah(m.amount)}</span></li>`;
 const list=(items,fn,empty)=>items.length?`<ul class="list">${items.map(fn).join('')}</ul>`:`<p class="empty">${empty}</p>`;
 function habitDays(h){let o='';for(let i=6;i>=0;i--){const d=addD(today(),-i),on=h.days&&h.days[d];o+=`<button class="${on?'on':''}${popId===h.id+d?' pop':''}" data-act="habit" data-id="${esc(h.id)}" data-d="${d}" aria-pressed="${!!on}" aria-label="${esc(h.title)} ${nice(d)}">${WD[pd(d).getDay()]}<br>${pd(d).getDate()}</button>`}return`<div class="days">${o}</div>`}
 const goalCard=g=>`<div class="box"><div class="row"><h3 class="sp">${esc(g.title)}</h3><button class="btn sm" data-act="edit" data-c="goals" data-id="${esc(g.id)}">Змінити</button></div>
@@ -506,15 +506,31 @@ function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(
    <div><b>${best}</b><small>найдовша серія звички</small></div></div></div>
   <div class="box"><h3>Нагадування в Telegram</h3><p class="mut" id="tgState">Перевіряю…</p>
    <button class="btn" data-pa="tg">Підключити Telegram</button></div>
+  <div class="box"><h3>Монобанк</h3><p class="mut" id="monoState">Перевіряю…</p><div id="monoForm" hidden>
+   <p class="mut" style="font-size:13px">Витрати й надходження з картки самі падатимуть у «Гроші». Токен візьми на <a href="https://api.monobank.ua/" target="_blank" rel="noopener">api.monobank.ua</a> (вхід через QR у застосунку). Він зберігається на сервері, на сайті його ніхто не побачить.</p>
+   <label for="monoTok">Токен Монобанку</label><input id="monoTok" type="password" autocomplete="off" spellcheck="false" placeholder="Встав токен">
+   <button class="btn pri" data-pa="mono" style="margin-top:10px">Підключити Монобанк</button></div>
+   <button class="btn" data-pa="monoOff" id="monoOff" hidden>Відключити</button></div>
   <div class="box"><h3>Акаунт</h3><p class="mut">${esc(me?.email||'')}</p>
    <label for="pNew">Новий пароль</label><input id="pNew" type="password" minlength="6" autocomplete="new-password" placeholder="Мінімум 6 символів">
    <div class="row" style="margin-top:10px"><button class="btn" data-pa="pass">Змінити пароль</button><button class="btn" data-pa="out">Вийти</button></div></div></div>`;
+  if(me)monoState();
   if(me)sb.from('tg_links').select('chat_id').maybeSingle().then(({data})=>{const s=$('#tgState');if(s)s.textContent=data?.chat_id?'Підключено ✅ Нагадаю про події за день до і зранку в той день.':'Не підключено. Натисни кнопку, потім Start у боті.'})}
 $('#profileDyn').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;
   if(a==='save'){put('profile','me',{...(S.profile.me||{}),name:$('#pName').value.trim(),about:$('#pAbout').value.trim()});document.activeElement?.blur();toast('Збережено');hello()}
   else if(a==='tg')connectTg();
+  else if(a==='mono'){const t=$('#monoTok').value.trim();if(t.length<20)return toast('Встав токен з api.monobank.ua');b.disabled=true;b.textContent='Підключаю…';
+    const r=await mono('connect',{token:t});b.disabled=false;b.textContent='Підключити Монобанк';
+    if(r.ok){$('#monoTok').value='';toast(r.imported?`Монобанк підключено, додано ${r.imported} записів за 30 днів`:'Монобанк підключено');monoState(1)}
+    else toast(r.error==='rate_limited'?'Монобанк просить зачекати хвилину і спробувати ще раз':r.error==='bad_token'?'Токен не підходить, перевір його':'Не вдалося підключити, спробуй пізніше')}
+  else if(a==='monoOff'){const r=await mono('disconnect',{});toast(r.ok?'Монобанк відключено':'Не вийшло, спробуй ще раз');monoState(1)}
   else if(a==='pass'){const pw=$('#pNew').value;if(pw.length<6)return toast('Пароль мінімум 6 символів');const{error}=await sb.auth.updateUser({password:pw});$('#pNew').value='';toast(error?'Не вийшло: '+error.message:'Пароль змінено')}
   else if(a==='out')logout()});
+const mono=(action,body)=>sb.functions.invoke('mono?action='+action,body?{body}:{method:'GET'}).then(async({data,error})=>{if(!error)return data||{};try{return await error.context.json()}catch{return{error:'net'}}});
+let monoR=null; // cached so realtime re-renders don't call the function each time
+async function monoState(fresh){if(!monoR||fresh)monoR=mono('status');const r=await monoR,s=$('#monoState');if(!s)return;
+  s.textContent=r.connected?`Підключено ✅${r.name?' ('+r.name+')':''} Нові витрати й надходження зʼявляються в «Гроші» самі.`:r.error?'Зараз не вдалося перевірити.':'Не підключено.';
+  $('#monoForm').hidden=!!r.connected||!!r.error;$('#monoOff').hidden=!r.connected}
 async function connectTg(){const w=window.open('about:blank','_blank'); // open now, before awaits, so the popup isn't blocked
   try{const code=crypto.randomUUID().replace(/-/g,'');
     const{error}=await sb.from('tg_links').upsert({user_id:me.id,code,updated_at:new Date().toISOString()});if(error)throw error;
