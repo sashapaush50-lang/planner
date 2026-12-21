@@ -1,5 +1,1 @@
-// Supabase project settings (Project Settings -> API). The anon key is public by design: Row Level Security protects the data.
-window.PLANNER_CONFIG = {
-  url: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR-ANON-KEY"
-};
+window.PLANNER_CONFIG={url:"https://ogwpdgqwsginkikymqfp.supabase.co",anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nd3BkZ3F3c2dpbmtpa3ltcWZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NjUyMTMsImV4cCI6MjExMzQ0MTIxM30.Ez2m2GRfSR0LTO3VZNdYw1DeWkKlrSlL6TKznXGSSAM"};
