@@ -710,8 +710,10 @@ function makeSample(){const f=async(input,opts={})=>{const body=typeof input==='
 function makeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec,P,F,St;
   return{onPartial:x=>P=x,onFinal:x=>F=x,onState:x=>St=x,
    start(){return new Promise((res,rej)=>{rec=new SR();rec.lang='uk-UA';rec.interimResults=true;rec.continuous=true;
-     rec.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)F?.({text:r[0].transcript.trim()});else t+=r[0].transcript}P?.({text:t})};
-     rec.onstart=()=>{St?.({state:'listening'});res()};rec.onend=()=>{P?.({text:''});St?.({state:'idle'})};
+     // iPhone Safari often never marks results final and repeats them: keep the last interim text and flush it on end.
+     let interim='',lastFinal='';
+     rec.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],s=r[0].transcript.trim();if(r.isFinal){if(s&&s!==lastFinal)F?.({text:s});lastFinal=s}else t+=r[0].transcript}interim=t.trim();P?.({text:t})};
+     rec.onstart=()=>{St?.({state:'listening'});res()};rec.onend=()=>{if(interim&&interim!==lastFinal)F?.({text:interim});interim='';P?.({text:''});St?.({state:'idle'})};
      rec.onerror=e=>{St?.({state:'idle'});rej({code:e.error==='not-allowed'?'not_granted':'error'})};try{rec.start()}catch(e){rej({code:'error'})}})},
    async stop(){rec?.stop()}}}
 
