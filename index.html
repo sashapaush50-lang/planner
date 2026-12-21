@@ -200,7 +200,7 @@ dialog h3{font-family:Unbounded;font-size:20px}
 .top[hidden]{display:none}
 .memos{display:grid;gap:12px}
 .memo p{margin:6px 0 0;white-space:pre-wrap;line-height:1.5}
-.mebtn{display:none}
+.phonebar{display:none}
 .pw{position:relative}.pw input{padding-right:52px}
 .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--mut);border-radius:12px}
 .eye[aria-pressed=true]{color:var(--a1)}
@@ -218,10 +218,13 @@ dialog h3{font-family:Unbounded;font-size:20px}
  .links a{flex-direction:column;gap:3px;padding:7px 0;font-size:9.5px;min-width:0;flex:1;justify-content:center;text-align:center}
  .links a svg{width:22px;height:22px}
  .links a[href="#profile"]{display:none}
- .mebtn{display:grid;place-items:center;position:absolute;top:calc(16px + env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--s2);border:1px solid var(--line);color:var(--ink)}
+ .phonebar{display:flex;align-items:center;justify-content:space-between;margin:-8px 0 14px}
+ .pb-logo{display:flex;align-items:center;gap:8px;font-family:Unbounded;font-weight:700;font-size:16px}
+ .pb-logo b{width:28px;height:28px;border-radius:9px;background:var(--grad);display:grid;place-items:center}
+ .pb-logo svg{width:15px;height:15px}
+ .mebtn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--s2);border:1px solid var(--line);color:var(--ink)}
  .mebtn svg{width:22px;height:22px}
  main{position:relative}
- .top{padding-right:56px}
  .top .sp{min-width:0}
  .top h1{font-size:clamp(22px,7vw,30px);overflow-wrap:anywhere}
  .top h1 span{white-space:normal}
@@ -258,7 +261,7 @@ dialog h3{font-family:Unbounded;font-size:20px}
 </nav>
 
 <main>
-  <a href="#profile" class="mebtn" aria-label="Профіль"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+  <div class="phonebar"><span class="pb-logo"><b><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg></b>Планер</span><a href="#profile" class="mebtn" aria-label="Профіль"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a></div>
   <div class="top"><div class="sp"><h1 id="hello"></h1><p id="hdate"></p></div></div>
   <p id="status" class="mut">Завантажую твої дані…</p>
 
@@ -442,7 +445,7 @@ function rCal(){const first=new Date(cal.y,cal.m,1),start=new Date(first);start.
     if(i>=34&&d.getMonth()!==cal.m&&i%7===6)break}
   const s=cal.sel,de=evs.filter(e=>e.date===s).sort((a,b)=>(a.time||'').localeCompare(b.time||'')),dt=tks.filter(t=>t.due===s).sort(taskSort),dm=arr('money').filter(m=>m.date===s);
   $('#calDyn').innerHTML=`<div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">${MON[cal.m]} ${cal.y}</h2>
-   <button class="btn sm" data-act="mon" data-n="-1" aria-label="Попередній місяць">←</button><button class="btn sm" data-act="mon" data-n="0">Сьогодні</button><button class="btn sm" data-act="mon" data-n="1" aria-label="Наступний місяць">→</button></div>
+   <button class="btn sm" data-act="mon" data-step="-1" aria-label="Попередній місяць">←</button><button class="btn sm" data-act="mon" data-step="0">Сьогодні</button><button class="btn sm" data-act="mon" data-step="1" aria-label="Наступний місяць">→</button></div>
    <div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
    <div class="box" style="margin-top:16px"><div class="row"><h3 class="sp">${esc(nice(s))}</h3><button class="btn sm pri" data-act="new" data-c="events" data-d="${s}">+ Подія</button><button class="btn sm" data-act="new" data-c="tasks" data-d="${s}">+ Задача</button></div>
    ${list(de,evLi,'Подій немає.')}${dt.length?'<h3 style="margin-top:12px">Задачі з терміном на цей день</h3>'+list(dt,taskLi,''):''}${dm.length?'<h3 style="margin-top:12px">Гроші</h3>'+list(dm,moneyLi,''):''}</div>`}
@@ -571,7 +574,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
   else if(a==='habit'){popId=id+b.dataset.d;const h=S.habits[id],days={...(h.days||{})};days[b.dataset.d]?delete days[b.dataset.d]:days[b.dataset.d]=true;put('habits',id,{...h,days})}
   else if(a==='deposit'||a==='withdraw')openForm('deposit',null,{goal:id,sign:a==='deposit'?1:-1,_title:(a==='deposit'?'Поповнити: ':'Зняти з: ')+S.goals[id].title});
   else if(a==='day'){cal.sel=b.dataset.d;const d=pd(cal.sel);if(d.getMonth()!==cal.m){cal.m=d.getMonth();cal.y=d.getFullYear()}rCal()}
-  else if(a==='mon'){const n=+b.dataset.n;if(!n){const d=new Date();cal.y=d.getFullYear();cal.m=d.getMonth();cal.sel=today()}else{const d=new Date(cal.y,cal.m+n,1);cal.y=d.getFullYear();cal.m=d.getMonth()}rCal()}
+  else if(a==='mon'){const n=+b.dataset.step;if(!n){const d=new Date();cal.y=d.getFullYear();cal.m=d.getMonth();cal.sel=today()}else{const d=new Date(cal.y,cal.m+n,1);cal.y=d.getFullYear();cal.m=d.getMonth()}rCal()}
   else if(a==='tf'){tf=b.dataset.k;rTasks()}
   else if(a==='voice')openVoice();
   else if(a==='tip')oneShot('Дай мені 3–5 конкретних порад на сьогодні: на чому зосередитись, що зробити першим, що не забути. Коротко.',$('#tipOut'),b);
