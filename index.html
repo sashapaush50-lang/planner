@@ -232,7 +232,7 @@ dialog h3{font-family:Unbounded;font-size:20px}
 </nav>
 
 <main>
-  <div class="top"><div class="sp"><h1 id="hello"></h1><p id="hdate"></p></div><button class="out" id="logout" hidden>Вийти</button></div>
+  <div class="top"><div class="sp"><h1 id="hello"></h1><p id="hdate"></p></div><button class="out" id="tgBtn" hidden title="Нагадування про події в Telegram">Telegram</button><button class="out" id="logout" hidden>Вийти</button></div>
   <p id="status" class="mut">Завантажую твої дані…</p>
 
   <section id="v-today">
@@ -625,7 +625,14 @@ function makeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
    async stop(){rec?.stop()}}}
 
 let booted=false;
-function boot(user){if(booted)return;booted=true;$('#auth').hidden=true;$('#logout').hidden=false;
+function boot(user){if(booted)return;booted=true;$('#auth').hidden=true;$('#logout').hidden=false;$('#tgBtn').hidden=false;
+  $('#tgBtn').onclick=async()=>{const w=window.open('about:blank','_blank'); // open now, before awaits, so the popup isn't blocked
+    try{const code=crypto.randomUUID().replace(/-/g,'');
+      const{error}=await sb.from('tg_links').upsert({user_id:user.id,code,updated_at:new Date().toISOString()});if(error)throw error;
+      const{username}=await(await fetch(CFG.url+'/functions/v1/tg?me')).json();if(!username)throw 0;
+      const link='https://t.me/'+username+'?start='+code;if(w)w.location.href=link;else location.href=link;
+      toast('У Telegram натисни «Start», і нагадування підключаться')}
+    catch(e){w?.close();toast('Не вдалося підключити Telegram, спробуй пізніше')}};
   db=makeDb(user.id);sample=makeSample();dict=makeDict();if(dict)wireDict();
   const timer=setTimeout(()=>$('#status').textContent='Дані поки не завантажились, перевір інтернет…',10000);
   let got=0;
