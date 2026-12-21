@@ -715,6 +715,15 @@ function makeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
      rec.onerror=e=>{St?.({state:'idle'});rej({code:e.error==='not-allowed'?'not_granted':'error'})};try{rec.start()}catch(e){rej({code:'error'})}})},
    async stop(){rec?.stop()}}}
 
+// Sign-up email check: strict format, common typos, and the domain must accept mail (MX via Google DNS; only the domain is sent).
+const MAIL_TYPOS={'gmail.con':'gmail.com','gmail.co':'gmail.com','gmail.cm':'gmail.com','gmail.ru':'gmail.com','gmial.com':'gmail.com','gmai.com':'gmail.com','gamil.com':'gmail.com','gmal.com':'gmail.com','gmaill.com':'gmail.com','gnail.com':'gmail.com',
+  'ukr.nt':'ukr.net','ukr.ner':'ukr.net','urk.net':'ukr.net','ukr.com':'ukr.net','ukrnet.net':'ukr.net','icloud.co':'icloud.com','icoud.com':'icloud.com','outlok.com':'outlook.com','hotmail.co':'hotmail.com'};
+async function checkEmail(e){
+  if(!/^[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9])?@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(e)||e.includes('..'))return'Перевір пошту: вона має бути на кшталт sasha.paush@gmail.com, без пробілів і з крапкою в домені.';
+  const[name,d]=e.split('@');if(MAIL_TYPOS[d])return'Схоже на помилку. Можливо, ти мав на увазі '+name+'@'+MAIL_TYPOS[d]+'?';
+  try{const r=await(await fetch('https://dns.google/resolve?type=MX&name='+encodeURIComponent(d),{signal:AbortSignal.timeout(5000)})).json();
+    if(r.Status===3||(r.Status===0&&!(r.Answer||[]).some(a=>a.type===15)))return'Пошти на «'+d+'» не існує. Перевір адресу.'}catch{} // DNS unreachable: don't block sign-up
+  return''}
 let booted=false;
 // Gate: only accounts the admin approved in Telegram get in (the database enforces the same rule).
 async function boot(user){if(booted)return;$('#auth').hidden=true;$('#status').hidden=true;
@@ -741,7 +750,7 @@ else{
   const msg=t=>$('#aMsg').textContent=t,cred=()=>({email:$('#aEmail').value.trim().toLowerCase(),password:$('#aPass').value});
   $('#aShow').addEventListener('click',e=>{const on=$('#aPass').type==='password';$('#aPass').type=on?'text':'password';e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.setAttribute('aria-label',on?'Сховати пароль':'Показати пароль')});
   $('#authForm').addEventListener('submit',async e=>{e.preventDefault();msg('Входжу…');const{error}=await sb.auth.signInWithPassword(cred());msg(!error?'':/invalid login/i.test(error.message)?'Невірний email або пароль. Натисни на око, щоб побачити пароль, і перевір великі літери та розкладку.':/not confirmed/i.test(error.message)?'Email ще не підтверджений.':'Не вийшло: '+error.message)});
-  $('#aUp').addEventListener('click',async()=>{if(!$('#authForm').reportValidity())return;msg('Реєструю…');const{data,error}=await sb.auth.signUp(cred());
+  $('#aUp').addEventListener('click',async()=>{if(!$('#authForm').reportValidity())return;msg('Перевіряю пошту…');const bad=await checkEmail(cred().email);if(bad)return msg(bad);msg('Реєструю…');const{data,error}=await sb.auth.signUp(cred());
     msg(error?'Не вийшло: '+error.message:data.session?'':'Заявку надіслано. Після підтвердження адміністратором можна буде увійти.')});
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
