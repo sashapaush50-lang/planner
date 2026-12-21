@@ -481,16 +481,21 @@ function rMoney(){const t=today(),P=[['Сьогодні',t],['Тиждень',we
   <div class="box" style="margin-top:16px"><h3>Останні записи</h3>${list(recent,moneyLi,'Ще нічого. Запиши перший заробіток.')}</div>`}
 
 let me=null; // signed-in user, set in boot
+let memoEdit=null; // 'memos:<id>' or 'notes:<date>' of the note being edited
 function rMemos(){const q=$('#memoQ').value.trim().toLowerCase();
-  const all=[...arr('memos').map(m=>({id:m.id,text:m.text,ts:m.ts,d:new Date(m.ts).toISOString().slice(0,10)})),
-    ...Object.entries(S.notes).filter(([d,n])=>n?.text).map(([d,n])=>({day:1,text:n.text,ts:n.ts||pd(d).getTime(),d}))]
+  const all=[...arr('memos').map(m=>({k:'memos:'+m.id,id:m.id,text:m.text,ts:m.ts,d:new Date(m.ts).toISOString().slice(0,10)})),
+    ...Object.entries(S.notes).filter(([d,n])=>n?.text).map(([d,n])=>({k:'notes:'+d,day:1,text:n.text,ts:n.ts||pd(d).getTime(),d}))]
     .filter(m=>!q||m.text.toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
-  $('#memosDyn').innerHTML=all.length?'<div class="memos">'+all.map(m=>`<div class="box memo"><div class="row"><small class="mut sp">${m.day?'Нотатка дня · ':''}${esc(nice(m.d))}${m.day?'':' · '+new Date(m.ts).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}</small>${m.day?'':`<button class="btn sm" data-mdel="${esc(m.id)}" aria-label="Видалити нотатку">✕</button>`}</div><p>${esc(m.text)}</p></div>`).join('')+'</div>'
+  $('#memosDyn').innerHTML=all.length?'<div class="memos">'+all.map(m=>`<div class="box memo"><div class="row"><small class="mut sp">${m.day?'Нотатка дня · ':''}${esc(nice(m.d))}${m.day?'':' · '+new Date(m.ts).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}</small>${m.k===memoEdit?'':`<button class="btn sm" data-medit="${esc(m.k)}" aria-label="Редагувати нотатку">✎</button>`}${m.day?'':`<button class="btn sm" data-mdel="${esc(m.id)}" aria-label="Видалити нотатку">✕</button>`}</div>${m.k===memoEdit?`<textarea id="memoEdit" style="min-height:110px;margin-top:8px">${esc(m.text)}</textarea><div class="row" style="margin-top:8px"><button class="btn pri sm" data-msave>Зберегти</button><button class="btn sm" data-mcancel>Скасувати</button></div>`:`<p>${esc(m.text)}</p>`}</div>`).join('')+'</div>'
     :`<p class="empty">${q?'Нічого не знайдено.':'Тут будуть усі твої нотатки: ті, що надиктуєш тут, і нотатки дня.'}</p>`}
 function saveMemo(){const t=$('#memoBox').value.trim();if(!t)return;const id=uid();put('memos',id,{id,text:t,ts:Date.now()});$('#memoBox').value='';toast('Нотатку збережено')}
 $('#memoSave').addEventListener('click',saveMemo);
 $('#memoQ').addEventListener('input',rMemos);
-$('#memosDyn').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(b&&confirm('Видалити нотатку?'))del('memos',b.dataset.mdel)});
+$('#memosDyn').addEventListener('click',e=>{const b=e.target.closest('[data-mdel],[data-medit],[data-msave],[data-mcancel]');if(!b)return;
+  if(b.dataset.mdel){if(confirm('Видалити нотатку?'))del('memos',b.dataset.mdel);return}
+  if(b.dataset.medit){memoEdit=b.dataset.medit;rMemos();const t=$('#memoEdit');t.focus();t.setSelectionRange(t.value.length,t.value.length);return}
+  if(b.hasAttribute('data-msave')){const t=$('#memoEdit').value.trim();if(!t)return toast('Нотатка порожня');const[c,id]=memoEdit.split(/:(.*)/);memoEdit=null;put(c,id,{...S[c][id],text:t});toast('Збережено');return}
+  memoEdit=null;rMemos()});
 function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(x=>x.status==='done');
   const saved=arr('goals').reduce((s,g)=>s+(g.saved||0),0),best=Math.max(0,...arr('habits').map(streak));
   $('#profileDyn').innerHTML=`<h2>Профіль</h2><div class="grid">
@@ -542,7 +547,7 @@ function rHabits(){const h=arr('habits').sort((a,b)=>(a.ts||0)-(b.ts||0));
   $('#habitsDyn').innerHTML=`<div class="row"><h2 class="sp">Звички</h2><button class="btn pri" data-act="new" data-c="habits">+ Нова звичка</button></div>
   <div class="box">${h.length?'<ul class="list">'+h.map(x=>{const n14=Array.from({length:14},(_,i)=>x.days&&x.days[addD(today(),-i)]).filter(Boolean).length;return`<li style="flex-wrap:wrap"><button class="it" data-act="edit" data-c="habits" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small><span class="flame">🔥 ${streak(x)} дн. поспіль</span> · ${n14} з 14 днів</small></button>${habitDays(x)}</li>`}).join('')+'</ul>':'<p class="empty">Додай звички, які хочеш тримати: спорт, вода, читання, сон до 23:00…</p>'}</div>`}
 
-function render(){if(!loaded&&db)return;const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{},memos:rMemos,profile:()=>{if(!$('#profileDyn').contains(document.activeElement))rProfile()}})[v]();hello();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
+function render(){if(!loaded&&db)return;const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{},memos:()=>{if(!(memoEdit&&document.activeElement?.id==='memoEdit'))rMemos()},profile:()=>{if(!$('#profileDyn').contains(document.activeElement))rProfile()}})[v]();hello();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
 const VIEWS=['today','calendar','tasks','goals','money','habits','advisor','memos','profile'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'today'};
 function movePill(){const a=$('.links a[aria-current]'),p=$('.pill');if(!a)return;p.style.width=a.offsetWidth+'px';p.style.height=a.offsetHeight+'px';p.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`}
