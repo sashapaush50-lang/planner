@@ -194,6 +194,14 @@ dialog h3{font-family:Unbounded;font-size:20px}
 #auth[hidden]{display:none}
 #auth form{width:min(420px,100%);background:#12141b;border:1px solid var(--line);border-radius:26px;padding:26px;animation:dlgIn .5s var(--ease)}
 #auth h2{margin:0 0 6px}
+.top[hidden]{display:none}
+.pw{position:relative}.pw input{padding-right:52px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--mut);border-radius:12px}
+.eye[aria-pressed=true]{color:var(--a1)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stats div{background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stats b{display:block;font-size:22px}
+.stats small{color:var(--mut);font-weight:600}
 .out{background:none;border:0;color:var(--mut);font-weight:700;padding:8px;min-height:44px}
 /* phone */
 @media(max-width:820px){
@@ -201,7 +209,7 @@ dialog h3{font-family:Unbounded;font-size:20px}
  nav.side{position:fixed;inset:auto 0 0 0;top:auto;height:auto;flex-direction:row;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:10;background:rgb(12 13 18/.85)}
  .logo,.side .say{display:none}
  .links{flex-direction:row;width:100%;justify-content:space-between}
- .links a{flex-direction:column;gap:3px;padding:7px 2px;font-size:10px;flex:1;justify-content:center;text-align:center}
+ .links a{flex-direction:column;gap:3px;padding:7px 0;font-size:9.5px;min-width:0;flex:1;justify-content:center;text-align:center}
  .links a svg{width:22px;height:22px}
  .fab{display:flex;position:fixed;right:16px;bottom:88px;z-index:9;width:62px;height:62px;padding:0;border-radius:50%}
  .fab span{display:none}
@@ -227,12 +235,13 @@ dialog h3{font-family:Unbounded;font-size:20px}
     <a href="#money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/><path d="M6 6V5a2 2 0 0 1 2-2h8"/></svg>Гроші</a>
     <a href="#habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg>Звички</a>
     <a href="#advisor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI</a>
+    <a href="#profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Профіль</a>
   </div>
   <button class="say" data-act="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Сказати</button>
 </nav>
 
 <main>
-  <div class="top"><div class="sp"><h1 id="hello"></h1><p id="hdate"></p></div><button class="out" id="tgBtn" hidden title="Нагадування про події в Telegram">Telegram</button><button class="out" id="logout" hidden>Вийти</button></div>
+  <div class="top"><div class="sp"><h1 id="hello"></h1><p id="hdate"></p></div></div>
   <p id="status" class="mut">Завантажую твої дані…</p>
 
   <section id="v-today">
@@ -251,6 +260,7 @@ dialog h3{font-family:Unbounded;font-size:20px}
   </section>
 
   <section id="v-calendar" hidden><div id="calDyn"></div></section>
+  <section id="v-profile" hidden><div id="profileDyn"></div></section>
   <section id="v-tasks" hidden><div id="tasksDyn"></div></section>
   <section id="v-goals" hidden><div id="goalsDyn"></div></section>
   <section id="v-money" hidden><div id="moneyDyn"></div></section>
@@ -307,8 +317,7 @@ dialog h3{font-family:Unbounded;font-size:20px}
 <div id="auth" hidden><form id="authForm">
   <h2>Мій планер</h2><p class="mut" style="margin:0 0 8px">Увійди, щоб бачити свої дані на будь-якому пристрої.</p>
   <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-  <label for="aPass">Пароль</label><input id="aPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="6" required>
-  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="aShow" style="width:auto;min-height:0">Показати пароль</label>
+  <label for="aPass">Пароль</label><div class="pw"><input id="aPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="6" required><button type="button" class="eye" id="aShow" aria-label="Показати пароль" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="acts"><button class="btn pri" id="aIn">Увійти</button><button type="button" class="btn" id="aUp">Зареєструватися</button></div>
   <p class="mut" id="aMsg"></p>
 </form></div>
@@ -321,8 +330,8 @@ dialog h3{font-family:Unbounded;font-size:20px}
 
 <script>
 {
-const COLS=['events','tasks','goals','money','habits','notes'];
-const S={events:{},tasks:{},goals:{},money:{},habits:{},notes:{}};
+const COLS=['events','tasks','goals','money','habits','notes','profile'];
+const S={events:{},tasks:{},goals:{},money:{},habits:{},notes:{},profile:{}};
 const STATUS={todo:'Не почав',doing:'В процесі',done:'Зробив',fail:'Не зробив'};
 const NEXT={todo:'doing',doing:'done',done:'fail',fail:'todo'};
 const PRIO={low:'Звичайна',mid:'Важлива',high:'Термінова'};
@@ -433,18 +442,50 @@ function rMoney(){const t=today(),P=[['Сьогодні',t],['Тиждень',we
   </div>
   <div class="box" style="margin-top:16px"><h3>Останні записи</h3>${list(recent,moneyLi,'Ще нічого. Запиши перший заробіток.')}</div>`}
 
+let me=null; // signed-in user, set in boot
+function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(x=>x.status==='done');
+  const saved=arr('goals').reduce((s,g)=>s+(g.saved||0),0),best=Math.max(0,...arr('habits').map(streak));
+  $('#profileDyn').innerHTML=`<h2>Профіль</h2><div class="grid">
+  <div class="box"><h3>Про мене</h3>
+   <label for="pName">Імʼя</label><input id="pName" maxlength="40" value="${esc(p.name||'')}" placeholder="Як до тебе звертатись">
+   <label for="pAbout">Про себе</label><textarea id="pAbout" style="min-height:130px" placeholder="Чим займаєшся, графік роботи чи навчання, здоровʼя, спорт, на що копиш, що хочеш змінити… AI враховуватиме це в порадах і аналізі.">${esc(p.about||'')}</textarea>
+   <button class="btn pri" data-pa="save" style="margin-top:10px">Зберегти</button></div>
+  <div class="box"><h3>Статистика</h3><div class="stats">
+   <div><b>${done.length}</b><small>задач зроблено</small></div>
+   <div><b>${done.filter(x=>x.doneAt>=weekStart()).length}</b><small>за цей тиждень</small></div>
+   <div><b>${arr('events').filter(e=>e.date>=monthStart()&&e.date<=addD(t,31)).length}</b><small>подій цього місяця</small></div>
+   <div><b>${uah(saved)}</b><small>відкладено на цілі</small></div>
+   <div><b>${best}</b><small>найдовша серія звички</small></div></div></div>
+  <div class="box"><h3>Нагадування в Telegram</h3><p class="mut" id="tgState">Перевіряю…</p>
+   <button class="btn" data-pa="tg">Підключити Telegram</button></div>
+  <div class="box"><h3>Акаунт</h3><p class="mut">${esc(me?.email||'')}</p>
+   <label for="pNew">Новий пароль</label><input id="pNew" type="password" minlength="6" autocomplete="new-password" placeholder="Мінімум 6 символів">
+   <div class="row" style="margin-top:10px"><button class="btn" data-pa="pass">Змінити пароль</button><button class="btn" data-pa="out">Вийти</button></div></div></div>`;
+  sb?.from('tg_links').select('chat_id').maybeSingle().then(({data})=>{const s=$('#tgState');if(s)s.textContent=data?.chat_id?'Підключено ✅ Нагадаю про події за день до і зранку в той день.':'Не підключено. Натисни кнопку, потім Start у боті.'})}
+$('#profileDyn').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;
+  if(a==='save'){put('profile','me',{...(S.profile.me||{}),name:$('#pName').value.trim(),about:$('#pAbout').value.trim()});document.activeElement?.blur();toast('Збережено');hello()}
+  else if(a==='tg')connectTg();
+  else if(a==='pass'){const pw=$('#pNew').value;if(pw.length<6)return toast('Пароль мінімум 6 символів');const{error}=await sb.auth.updateUser({password:pw});$('#pNew').value='';toast(error?'Не вийшло: '+error.message:'Пароль змінено')}
+  else if(a==='out'){await sb.auth.signOut();location.reload()}});
+async function connectTg(){const w=window.open('about:blank','_blank'); // open now, before awaits, so the popup isn't blocked
+  try{const code=crypto.randomUUID().replace(/-/g,'');
+    const{error}=await sb.from('tg_links').upsert({user_id:me.id,code,updated_at:new Date().toISOString()});if(error)throw error;
+    const{username}=await(await fetch(CFG.url+'/functions/v1/tg?me')).json();if(!username)throw 0;
+    const link='https://t.me/'+username+'?start='+code;if(w)w.location.href=link;else location.href=link;
+    toast('У Telegram натисни «Start», і нагадування підключаться')}
+  catch(e){w?.close();toast('Не вдалося підключити Telegram, спробуй пізніше')}}
 function rHabits(){const h=arr('habits').sort((a,b)=>(a.ts||0)-(b.ts||0));
   $('#habitsDyn').innerHTML=`<div class="row"><h2 class="sp">Звички</h2><button class="btn pri" data-act="new" data-c="habits">+ Нова звичка</button></div>
   <div class="box">${h.length?'<ul class="list">'+h.map(x=>{const n14=Array.from({length:14},(_,i)=>x.days&&x.days[addD(today(),-i)]).filter(Boolean).length;return`<li style="flex-wrap:wrap"><button class="it" data-act="edit" data-c="habits" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small><span class="flame">🔥 ${streak(x)} дн. поспіль</span> · ${n14} з 14 днів</small></button>${habitDays(x)}</li>`}).join('')+'</ul>':'<p class="empty">Додай звички, які хочеш тримати: спорт, вода, читання, сон до 23:00…</p>'}</div>`}
 
-function render(){if(!loaded&&db)return;const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{}})[v]();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
-const VIEWS=['today','calendar','tasks','goals','money','habits','advisor'];
+function render(){if(!loaded&&db)return;const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{},profile:()=>{if(!$('#profileDyn').contains(document.activeElement))rProfile()}})[v]();hello();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
+const VIEWS=['today','calendar','tasks','goals','money','habits','advisor','profile'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'today'};
 function movePill(){const a=$('.links a[aria-current]'),p=$('.pill');if(!a)return;p.style.width=a.offsetWidth+'px';p.style.height=a.offsetHeight+'px';p.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`}
 addEventListener('resize',movePill);
 function countUp(root){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,t0=performance.now();if(!to)return;const f=now=>{const k=Math.min(1,(now-t0)/900),e=1-(1-k)**3;el.textContent=uah(to*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
 let enterT;function enter(){const sec=$('#v-'+view());sec.classList.remove('enter');sec.offsetWidth;sec.querySelectorAll('.box,.cal button').forEach((b,i)=>b.style.setProperty('--i',Math.min(i,40)));sec.classList.add('enter');countUp(sec);clearTimeout(enterT);enterT=setTimeout(()=>sec.classList.remove('enter'),1400)}
-function route(){const v=view();VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));render();enter();movePill();scrollTo({top:0})}
+function route(){const v=view();VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$('.top').hidden=v!=='today';if(v==='profile')rProfile();document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));render();enter();movePill();scrollTo({top:0})}
 addEventListener('hashchange',route);
 
 /* ---------- forms ---------- */
@@ -497,7 +538,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
   if(db){try{await db.collection('notes').doc(d).set({text,ts:Date.now()});$('#noteState').textContent='Збережено.'}catch(e){$('#noteState').textContent='Не вдалося зберегти.'}}},900)})}
 
 /* ---------- AI context ---------- */
-function context(){const t=today(),L=[];
+function context(){const t=today(),L=[],me=S.profile.me||{};
+  if(me.name||me.about)L.push('ПРО МЕНЕ (враховуй це в усіх порадах і аналізі):'+(me.name?'\nІмʼя: '+me.name:'')+(me.about?'\n'+me.about.slice(0,3000):'')+'\n');
   L.push('Сьогодні: '+t+' ('+WD[new Date().getDay()]+').');
   const ev=arr('events').filter(e=>e.date>=addD(t,-7)&&e.date<=addD(t,30)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   L.push('\nКАЛЕНДАР (−7…+30 днів):\n'+(ev.map(e=>`- ${e.date}${e.time?' '+e.time:''}: ${e.title}${e.note?' ('+e.note+')':''}`).join('\n')||'порожньо'));
@@ -590,7 +632,7 @@ $('#vApply').addEventListener('click',()=>{const t=today(),D=s=>/^\d{4}-\d{2}-\d
   $('#vdlg').close();$('#vText').value='';toast(n?'Записано: '+n:'Нічого не вибрано');render()});
 
 /* ---------- boot ---------- */
-{const hr=new Date().getHours();$('#hello').innerHTML=(hr<5?'Доброї ночі':hr<12?'Доброго ранку':hr<18?'Добрий день':'Добрий вечір')+', <span>погнали</span>'}
+function hello(){const hr=new Date().getHours(),n=(S.profile.me?.name||'').trim();$('#hello').innerHTML=(hr<5?'Доброї ночі':hr<12?'Доброго ранку':hr<18?'Добрий день':'Добрий вечір')+', <span>'+(n?esc(n):'погнали')+'</span>'}hello();
 $('#hdate').textContent=new Date().toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 route();
 /* ---------- backend: Supabase ---------- */
@@ -625,14 +667,7 @@ function makeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
    async stop(){rec?.stop()}}}
 
 let booted=false;
-function boot(user){if(booted)return;booted=true;$('#auth').hidden=true;$('#logout').hidden=false;$('#tgBtn').hidden=false;
-  $('#tgBtn').onclick=async()=>{const w=window.open('about:blank','_blank'); // open now, before awaits, so the popup isn't blocked
-    try{const code=crypto.randomUUID().replace(/-/g,'');
-      const{error}=await sb.from('tg_links').upsert({user_id:user.id,code,updated_at:new Date().toISOString()});if(error)throw error;
-      const{username}=await(await fetch(CFG.url+'/functions/v1/tg?me')).json();if(!username)throw 0;
-      const link='https://t.me/'+username+'?start='+code;if(w)w.location.href=link;else location.href=link;
-      toast('У Telegram натисни «Start», і нагадування підключаться')}
-    catch(e){w?.close();toast('Не вдалося підключити Telegram, спробуй пізніше')}};
+function boot(user){if(booted)return;booted=true;$('#auth').hidden=true;me=user;
   db=makeDb(user.id);sample=makeSample();dict=makeDict();if(dict)wireDict();
   const timer=setTimeout(()=>$('#status').textContent='Дані поки не завантажились, перевір інтернет…',10000);
   let got=0;
@@ -644,11 +679,10 @@ else{
   sb.auth.getSession().then(({data})=>data.session?boot(data.session.user):($('#auth').hidden=false,$('#status').hidden=true));
   sb.auth.onAuthStateChange((ev,ses)=>{if(ses?.user)boot(ses.user)});
   const msg=t=>$('#aMsg').textContent=t,cred=()=>({email:$('#aEmail').value.trim().toLowerCase(),password:$('#aPass').value});
-  $('#aShow').addEventListener('change',e=>$('#aPass').type=e.target.checked?'text':'password');
-  $('#authForm').addEventListener('submit',async e=>{e.preventDefault();msg('Входжу…');const{error}=await sb.auth.signInWithPassword(cred());msg(!error?'':/invalid login/i.test(error.message)?'Невірний email або пароль. Увімкни «Показати пароль» і перевір великі літери та розкладку.':/not confirmed/i.test(error.message)?'Email ще не підтверджений.':'Не вийшло: '+error.message)});
+  $('#aShow').addEventListener('click',e=>{const on=$('#aPass').type==='password';$('#aPass').type=on?'text':'password';e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.setAttribute('aria-label',on?'Сховати пароль':'Показати пароль')});
+  $('#authForm').addEventListener('submit',async e=>{e.preventDefault();msg('Входжу…');const{error}=await sb.auth.signInWithPassword(cred());msg(!error?'':/invalid login/i.test(error.message)?'Невірний email або пароль. Натисни на око, щоб побачити пароль, і перевір великі літери та розкладку.':/not confirmed/i.test(error.message)?'Email ще не підтверджений.':'Не вийшло: '+error.message)});
   $('#aUp').addEventListener('click',async()=>{if(!$('#authForm').reportValidity())return;msg('Реєструю…');const{data,error}=await sb.auth.signUp(cred());
     msg(error?'Не вийшло: '+error.message:data.session?'':'Готово. Підтверди email з листа, потім увійди.')});
-  $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
