@@ -195,6 +195,9 @@ dialog h3{font-family:Unbounded;font-size:20px}
 #auth form{width:min(420px,100%);background:#12141b;border:1px solid var(--line);border-radius:26px;padding:26px;animation:dlgIn .5s var(--ease)}
 #auth h2{margin:0 0 6px}
 .top[hidden]{display:none}
+.memos{display:grid;gap:12px}
+.memo p{margin:6px 0 0;white-space:pre-wrap;line-height:1.5}
+.mebtn{display:none}
 .pw{position:relative}.pw input{padding-right:52px}
 .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--mut);border-radius:12px}
 .eye[aria-pressed=true]{color:var(--a1)}
@@ -211,6 +214,10 @@ dialog h3{font-family:Unbounded;font-size:20px}
  .links{flex-direction:row;width:100%;justify-content:space-between}
  .links a{flex-direction:column;gap:3px;padding:7px 0;font-size:9.5px;min-width:0;flex:1;justify-content:center;text-align:center}
  .links a svg{width:22px;height:22px}
+ .links a[href="#profile"]{display:none}
+ .mebtn{display:grid;place-items:center;position:absolute;top:16px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--s2);border:1px solid var(--line);color:var(--ink)}
+ .mebtn svg{width:22px;height:22px}
+ main{position:relative}
  .fab{display:flex;position:fixed;right:16px;bottom:88px;z-index:9;width:62px;height:62px;padding:0;border-radius:50%}
  .fab span{display:none}
  main{padding:22px 16px 150px}
@@ -235,12 +242,14 @@ dialog h3{font-family:Unbounded;font-size:20px}
     <a href="#money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/><path d="M6 6V5a2 2 0 0 1 2-2h8"/></svg>Гроші</a>
     <a href="#habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/></svg>Звички</a>
     <a href="#advisor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI</a>
+    <a href="#memos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Нотатки</a>
     <a href="#profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Профіль</a>
   </div>
   <button class="say" data-act="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Сказати</button>
 </nav>
 
 <main>
+  <a href="#profile" class="mebtn" aria-label="Профіль"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
   <div class="top"><div class="sp"><h1 id="hello"></h1><p id="hdate"></p></div></div>
   <p id="status" class="mut">Завантажую твої дані…</p>
 
@@ -260,6 +269,18 @@ dialog h3{font-family:Unbounded;font-size:20px}
   </section>
 
   <section id="v-calendar" hidden><div id="calDyn"></div></section>
+  <section id="v-memos" hidden>
+    <h2>Нотатки</h2>
+    <div class="box hero">
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap">
+        <textarea id="memoBox" style="min-height:70px;flex:1" placeholder="Напиши або натисни мікрофон і говори…"></textarea>
+        <button class="btn askmic" type="button" id="memoMic" aria-label="Надиктувати нотатку" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="memoSave">Зберегти нотатку</button><span class="mut sp" id="memoHint"></span></div>
+    </div>
+    <input id="memoQ" type="search" placeholder="Пошук у нотатках" style="margin:16px 0 10px">
+    <div id="memosDyn"></div>
+  </section>
   <section id="v-profile" hidden><div id="profileDyn"></div></section>
   <section id="v-tasks" hidden><div id="tasksDyn"></div></section>
   <section id="v-goals" hidden><div id="goalsDyn"></div></section>
@@ -330,8 +351,8 @@ dialog h3{font-family:Unbounded;font-size:20px}
 
 <script>
 {
-const COLS=['events','tasks','goals','money','habits','notes','profile'];
-const S={events:{},tasks:{},goals:{},money:{},habits:{},notes:{},profile:{}};
+const COLS=['events','tasks','goals','money','habits','notes','profile','memos'];
+const S={events:{},tasks:{},goals:{},money:{},habits:{},notes:{},profile:{},memos:{}};
 const STATUS={todo:'Не почав',doing:'В процесі',done:'Зробив',fail:'Не зробив'};
 const NEXT={todo:'doing',doing:'done',done:'fail',fail:'todo'};
 const PRIO={low:'Звичайна',mid:'Важлива',high:'Термінова'};
@@ -443,6 +464,16 @@ function rMoney(){const t=today(),P=[['Сьогодні',t],['Тиждень',we
   <div class="box" style="margin-top:16px"><h3>Останні записи</h3>${list(recent,moneyLi,'Ще нічого. Запиши перший заробіток.')}</div>`}
 
 let me=null; // signed-in user, set in boot
+function rMemos(){const q=$('#memoQ').value.trim().toLowerCase();
+  const all=[...arr('memos').map(m=>({id:m.id,text:m.text,ts:m.ts,d:new Date(m.ts).toISOString().slice(0,10)})),
+    ...Object.entries(S.notes).filter(([d,n])=>n?.text).map(([d,n])=>({day:1,text:n.text,ts:n.ts||pd(d).getTime(),d}))]
+    .filter(m=>!q||m.text.toLowerCase().includes(q)).sort((a,b)=>b.ts-a.ts);
+  $('#memosDyn').innerHTML=all.length?'<div class="memos">'+all.map(m=>`<div class="box memo"><div class="row"><small class="mut sp">${m.day?'Нотатка дня · ':''}${esc(nice(m.d))}${m.day?'':' · '+new Date(m.ts).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})}</small>${m.day?'':`<button class="btn sm" data-mdel="${esc(m.id)}" aria-label="Видалити нотатку">✕</button>`}</div><p>${esc(m.text)}</p></div>`).join('')+'</div>'
+    :`<p class="empty">${q?'Нічого не знайдено.':'Тут будуть усі твої нотатки: ті, що надиктуєш тут, і нотатки дня.'}</p>`}
+function saveMemo(){const t=$('#memoBox').value.trim();if(!t)return;const id=uid();put('memos',id,{id,text:t,ts:Date.now()});$('#memoBox').value='';toast('Нотатку збережено')}
+$('#memoSave').addEventListener('click',saveMemo);
+$('#memoQ').addEventListener('input',rMemos);
+$('#memosDyn').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(b&&confirm('Видалити нотатку?'))del('memos',b.dataset.mdel)});
 function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(x=>x.status==='done');
   const saved=arr('goals').reduce((s,g)=>s+(g.saved||0),0),best=Math.max(0,...arr('habits').map(streak));
   $('#profileDyn').innerHTML=`<h2>Профіль</h2><div class="grid">
@@ -478,8 +509,8 @@ function rHabits(){const h=arr('habits').sort((a,b)=>(a.ts||0)-(b.ts||0));
   $('#habitsDyn').innerHTML=`<div class="row"><h2 class="sp">Звички</h2><button class="btn pri" data-act="new" data-c="habits">+ Нова звичка</button></div>
   <div class="box">${h.length?'<ul class="list">'+h.map(x=>{const n14=Array.from({length:14},(_,i)=>x.days&&x.days[addD(today(),-i)]).filter(Boolean).length;return`<li style="flex-wrap:wrap"><button class="it" data-act="edit" data-c="habits" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small><span class="flame">🔥 ${streak(x)} дн. поспіль</span> · ${n14} з 14 днів</small></button>${habitDays(x)}</li>`}).join('')+'</ul>':'<p class="empty">Додай звички, які хочеш тримати: спорт, вода, читання, сон до 23:00…</p>'}</div>`}
 
-function render(){if(!loaded&&db)return;const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{},profile:()=>{if(!$('#profileDyn').contains(document.activeElement))rProfile()}})[v]();hello();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
-const VIEWS=['today','calendar','tasks','goals','money','habits','advisor','profile'];
+function render(){if(!loaded&&db)return;const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{},memos:rMemos,profile:()=>{if(!$('#profileDyn').contains(document.activeElement))rProfile()}})[v]();hello();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
+const VIEWS=['today','calendar','tasks','goals','money','habits','advisor','memos','profile'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'today'};
 function movePill(){const a=$('.links a[aria-current]'),p=$('.pill');if(!a)return;p.style.width=a.offsetWidth+'px';p.style.height=a.offsetHeight+'px';p.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`}
 addEventListener('resize',movePill);
@@ -552,6 +583,8 @@ function context(){const t=today(),L=[],me=S.profile.me||{};
   if(rec.length)L.push('Записи за 30 днів:\n'+rec.map(m=>`- ${m.date} ${m.kind==='inc'?'+':'-'}${m.amount} ${m.note||''}`).join('\n'));
   L.push('\nЗВИЧКИ:\n'+(arr('habits').map(h=>`- ${h.title}: серія ${streak(h)} дн., за 14 днів ${Array.from({length:14},(_,i)=>h.days&&h.days[addD(t,-i)]).filter(Boolean).length}/14`).join('\n')||'немає'));
   const nt=Object.entries(S.notes).filter(([d,n])=>d>=addD(t,-7)&&n.text).sort();
+  const mm=arr('memos').sort((a,b)=>b.ts-a.ts).slice(0,20);
+  if(mm.length)L.push('\nМОЇ НОТАТКИ (останні):\n'+mm.map(m=>`- ${new Date(m.ts).toISOString().slice(0,10)}: ${m.text.slice(0,400)}`).join('\n'));
   if(nt.length)L.push('\nНОТАТКИ ДНЯ (7 днів):\n'+nt.map(([d,n])=>`- ${d}: ${n.text.slice(0,400)}`).join('\n'));
   return L.join('\n')}
 const RULES=()=>'Ти — особистий AI-порадник у моєму планері. Ось мої дані:\n\n'+context()+'\n\nВідповідай українською, по-дружньому, коротко і конкретно, спираючись на мої дані (називай конкретні задачі, дати, суми). Без markdown-заголовків і без **; списки — з «•». Якщо даних мало — скажи, що варто додати.';
@@ -583,14 +616,18 @@ $('#vdlg').addEventListener('close',()=>{$('#vText').value='';$('#vResult').inne
 $('#micBtn').addEventListener('click',()=>{if(!dict)return;
   if($('#micBtn').classList.contains('on')){dict.stop().catch(()=>{});return}
   dict.start().catch(e=>{$('#micHint').textContent=e?.code==='not_granted'?'Мікрофон не дозволено. Можна писати текстом.':'Не вдалося увімкнути мікрофон.'})});
-let dictTo='voice'; // which input the mic is filling: the voice dialog or the advisor box
+let dictTo='voice'; // which input the mic is filling: voice dialog, advisor box or memo box
+$('#memoMic').addEventListener('click',()=>{if(!dict)return;
+  if($('#memoMic').classList.contains('on')){dict.stop().catch(()=>{});return}
+  dictTo='memo';dict.start().catch(e=>toast(e?.code==='not_granted'?'Мікрофон не дозволено':'Не вдалося увімкнути мікрофон'))});
 $('#askMic').addEventListener('click',()=>{if(!dict)return;const m=$('#askMic');
   if(m.classList.contains('on')){dict.stop().catch(()=>{});return}
   dictTo='ask';dict.start().catch(e=>toast(e?.code==='not_granted'?'Мікрофон не дозволено':'Не вдалося увімкнути мікрофон'))});
-function wireDict(){$('#askMic').hidden=false;
-  dict.onPartial(({text})=>{if(dictTo==='ask')$('#askBox').placeholder=text||'Слухаю…';else $('#vPartial').textContent=text});
-  dict.onFinal(({text})=>{const b=$(dictTo==='ask'?'#askBox':'#vText');b.value=(b.value?b.value.trimEnd()+' ':'')+text;if(dictTo!=='ask')$('#vPartial').textContent=''});
+function wireDict(){$('#askMic').hidden=false;$('#memoMic').hidden=false;
+  dict.onPartial(({text})=>{if(dictTo==='memo')$('#memoHint').textContent=text||'Слухаю…';else if(dictTo==='ask')$('#askBox').placeholder=text||'Слухаю…';else $('#vPartial').textContent=text});
+  dict.onFinal(({text})=>{const b=$(dictTo==='ask'?'#askBox':dictTo==='memo'?'#memoBox':'#vText');b.value=(b.value?b.value.trimEnd()+' ':'')+text;if(dictTo==='voice')$('#vPartial').textContent=''});
   dict.onState(({state})=>{const on=state==='listening';
+    if(dictTo==='memo'){$('#memoMic').classList.toggle('on',on);$('#memoHint').textContent=on?'Слухаю… натисни мікрофон ще раз, щоб зберегти':'';if(!on){dictTo='voice';saveMemo()}return}
     if(dictTo==='ask'){$('#askMic').classList.toggle('on',on);$('#askBox').placeholder=on?'Слухаю… натисни мікрофон ще раз, щоб відправити':'Напиши питання…';if(!on){dictTo='voice';if($('#askBox').value.trim())ask()}return}
     $('#micBtn').classList.toggle('on',on);$('#eq').classList.toggle('on',on);$('#micHint').textContent=on?'Слухаю… натисни ще раз, щоб зупинити':'Натисни мікрофон і говори'})}
 const ACT_NAMES={event:'Подія',task:'Задача',income:'Заробіток',expense:'Витрата',deposit:'В банку',goal:'Нова ціль',habit:'Нова звичка',status:'Статус задачі',note:'Нотатка дня'};
