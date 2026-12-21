@@ -397,7 +397,10 @@ async function del(c,id){delete S[c][id];render();if(db)try{await db.collection(
 /* ---------- derived ---------- */
 function weekStart(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
 function monthStart(off=0){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-off);return iso(d)}
-function sumMoney(kind,from,to=today()){return arr('money').filter(m=>m.kind===kind&&m.date>=from&&m.date<=to).reduce((a,m)=>a+(+m.amount||0),0)}
+const CARD={black:'Чорна картка',white:'Біла картка',platinum:'Платинова',iron:'Залізна',fop:'ФОП',yellow:'Жовта',eAid:'єПідтримка',madeInUkraine:'Зроблено в Україні'};
+const cardName=m=>m.src==='mono'?CARD[m.card]||'Монобанк':'Записано вручну';
+// own = transfer between the user's own cards: not real income or spending, so it stays out of every total
+function sumMoney(kind,from,to=today(),card){return arr('money').filter(m=>m.kind===kind&&!m.own&&m.date>=from&&m.date<=to&&(card===undefined||cardName(m)===card)).reduce((a,m)=>a+(+m.amount||0),0)}
 function streak(h){const days=h.days||{};let d=today();if(!days[d])d=addD(d,-1);let n=0;while(days[d]){n++;d=addD(d,-1)}return n}
 function goalPct(g){return g.target>0?Math.min(100,Math.round((g.saved||0)/g.target*100)):0}
 function goalForecast(g){const left=(g.target||0)-(g.saved||0);if(left<=0)return'Ціль досягнута!';
@@ -410,7 +413,7 @@ const isLate=t=>t.due&&t.due<today()&&(t.status==='todo'||t.status==='doing'||!t
 /* ---------- rendering pieces ---------- */
 const evLi=e=>`<li><span class="time">${e.time?esc(e.time):'<span class="dot"></span>'}</span><button class="it" data-act="edit" data-c="events" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><small>${esc(nice(e.date))}${e.note?' · '+esc(e.note):''}</small></button></li>`;
 const taskLi=t=>`<li><button class="chip s-${esc(t.status||'todo')}${popId===t.id?' pop':''}" data-act="cycle" data-id="${esc(t.id)}" title="Змінити статус">${STATUS[t.status]||STATUS.todo}</button><button class="it" data-act="edit" data-c="tasks" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><small>${t.due?(isLate(t)?'<span class="late">прострочено · </span>':'')+'до '+esc(nice(t.due)):'без терміну'}${t.prio&&t.prio!=='low'?' · '+PRIO[t.prio]:''}</small></button></li>`;
-const moneyLi=m=>`<li><button class="it" data-act="edit" data-c="money" data-id="${esc(m.id)}"><b>${esc(m.note||KIND[m.kind])}</b><small>${esc(nice(m.date))}${m.src==='mono'?' · Монобанк':''}</small></button><span class="${m.kind==='inc'?'plus':'minus'}">${m.kind==='inc'?'+':'−'}${uah(m.amount)}</span></li>`;
+const moneyLi=m=>`<li><button class="it" data-act="edit" data-c="money" data-id="${esc(m.id)}"><b>${esc(m.note||KIND[m.kind])}</b><small>${esc(nice(m.date))}${m.src==='mono'?' · '+cardName(m)+(m.own?' · переказ між своїми':''):''}</small></button><span class="${m.kind==='inc'?'plus':'minus'}">${m.kind==='inc'?'+':'−'}${uah(m.amount)}</span></li>`;
 const list=(items,fn,empty)=>items.length?`<ul class="list">${items.map(fn).join('')}</ul>`:`<p class="empty">${empty}</p>`;
 function habitDays(h){let o='';for(let i=6;i>=0;i--){const d=addD(today(),-i),on=h.days&&h.days[d];o+=`<button class="${on?'on':''}${popId===h.id+d?' pop':''}" data-act="habit" data-id="${esc(h.id)}" data-d="${d}" aria-pressed="${!!on}" aria-label="${esc(h.title)} ${nice(d)}">${WD[pd(d).getDay()]}<br>${pd(d).getDate()}</button>`}return`<div class="days">${o}</div>`}
 const goalCard=g=>`<div class="box"><div class="row"><h3 class="sp">${esc(g.title)}</h3><button class="btn sm" data-act="edit" data-c="goals" data-id="${esc(g.id)}">Змінити</button></div>
@@ -475,7 +478,9 @@ function rMoney(){const t=today(),P=[['Сьогодні',t],['Тиждень',we
   <div class="grid" style="margin-top:16px">
    <div class="box"><h3>Заробіток за 14 днів</h3><div class="cols">${bars}</div></div>
    <div class="box"><h3>По місяцях</h3>${months.map(([a,i,e])=>`<div class="hrow"><span>${MON[pd(a).getMonth()].slice(0,3)}</span><div class="two"><div class="bar"><i style="width:${i/mm*100}%"></i></div><div class="bar red"><i style="width:${e/mm*100}%"></i></div></div></div>`).join('')}<p class="mut">Синя смуга: заробіток. Червона: витрати.</p></div>
-   <div class="box"><h3>Цей місяць</h3><p style="margin:0">У середньому <b>${uah(inc/dayN)}</b> на день.<br>Залишилось після витрат: <b class="${inc-exp>=0?'plus':'minus'}">${uah(inc-exp)}</b>.</p>
+   <div class="box"><h3>По картках · цей місяць</h3>${[...new Set(arr('money').filter(m=>m.date>=mi).map(cardName))].sort((x,y)=>(Object.values(CARD).indexOf(x)+99)%99-(Object.values(CARD).indexOf(y)+99)%99).map(c=>`<div class="hrow" style="grid-template-columns:1fr auto auto;gap:12px"><span>${esc(c)}</span><span class="plus">+${uah(sumMoney('inc',mi,t,c))}</span><span class="minus">−${uah(sumMoney('exp',mi,t,c))}</span></div>`).join('')||'<p class="empty">Цього місяця записів ще немає.</p>'}</div>
+   <div class="box"><h3>Цей місяць</h3><p style="margin:0">У середньому <b>${uah(inc/dayN)}</b> на день.<br>Надходження − витрати за місяць: <b class="${inc-exp>=0?'plus':'minus'}">${uah(inc-exp)}</b>.</p>
+     <p class="mut" style="font-size:13px;margin:6px 0 0">Рахується з 1 числа: усі надходження мінус усі витрати. Перекази між своїми картками не враховуються.</p>
      ${arr('goals').map(g=>`<div style="margin-top:10px"><div class="row"><span class="sp">${esc(g.title)}</span><span class="mut">${goalPct(g)}%</span></div><div class="bar"><i style="width:${goalPct(g)}%"></i></div></div>`).join('')}</div>
   </div>
   <div class="box" style="margin-top:16px"><h3>Останні записи</h3>${list(recent,moneyLi,'Ще нічого. Запиши перший заробіток.')}</div>`}
