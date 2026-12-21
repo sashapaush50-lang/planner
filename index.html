@@ -13,10 +13,21 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.accent=localStorage.accent||""}catch{}</script>
 <style>
 :root{color-scheme:dark;--bg:#08090d;--s1:rgb(255 255 255/.045);--s2:rgb(255 255 255/.08);--line:rgb(255 255 255/.09);--ink:#f2f3f7;--mut:#8b90a0;
---a1:#ff6a3d;--a2:#ff2e63;--grad:linear-gradient(135deg,var(--a1),var(--a2));--ok:#3ddc97;--cy:#4cc9f0;--red:#ff4d6d;--amb:#ffc94d;
+--a1:#ff6a3d;--a2:#ff2e63;--glow:255 46 99;--on:#fff;--grad:linear-gradient(135deg,var(--a1),var(--a2));--ok:#3ddc97;--cy:#4cc9f0;--red:#ff4d6d;--amb:#ffc94d;
 --ease:cubic-bezier(.2,.85,.25,1);--r:20px}
+/* accent themes, chosen in Профіль */
+[data-accent=red]{--a1:#ff5a5f;--a2:#d90429;--glow:217 4 41}
+[data-accent=violet]{--a1:#c084fc;--a2:#7c3aed;--glow:124 58 237}
+[data-accent=blue]{--a1:#4cc9f0;--a2:#3a6df0;--glow:58 109 240}
+[data-accent=yellow]{--a1:#ffd23f;--a2:#ff9f1c;--glow:255 159 28;--on:#1a1300}
+[data-accent=green]{--a1:#3ddc97;--a2:#0ea5a4;--glow:14 165 164}
+.accs{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.accs button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 0 3px var(--bg) inset;transition:transform .2s var(--ease)}
+.accs button:hover{transform:scale(1.08)}
+.accs button[aria-pressed=true]{border-color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -36,7 +47,7 @@ h1,h2,h3,.big,.disp{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.01
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 nav.side{position:sticky;top:0;height:100vh;padding:26px 16px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line);background:rgb(8 9 13/.6);backdrop-filter:blur(20px)}
 .logo{display:flex;align-items:center;gap:10px;font-family:Unbounded;font-weight:700;font-size:19px;padding:0 10px 22px}
-.logo b{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 24px rgb(255 46 99/.4)}
+.logo b{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 24px rgb(var(--glow)/.4)}
 .logo b svg{width:18px;height:18px}
 .links{position:relative;display:flex;flex-direction:column;gap:2px}
 .links a{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;color:var(--mut);text-decoration:none;font-weight:700;transition:color .25s}
@@ -47,10 +58,10 @@ nav.side{position:sticky;top:0;height:100vh;padding:26px 16px;display:flex;flex-
 .links a[aria-current] svg{color:var(--a1)}
 .pill{position:absolute;left:0;top:0;border-radius:14px;background:var(--s2);border:1px solid var(--line);transition:transform .45s var(--ease),width .45s var(--ease),height .45s var(--ease);z-index:0;pointer-events:none}
 .side .say{margin-top:auto}
-.say{border:0;border-radius:18px;padding:14px 18px;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:center;color:#fff;background:var(--grad);min-height:52px;box-shadow:0 10px 30px rgb(255 46 99/.35);transition:transform .25s var(--ease),box-shadow .25s;position:relative;overflow:hidden}
+.say{border:0;border-radius:18px;padding:14px 18px;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:center;color:var(--on);background:var(--grad);min-height:52px;box-shadow:0 10px 30px rgb(var(--glow)/.35);transition:transform .25s var(--ease),box-shadow .25s;position:relative;overflow:hidden}
 .say::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255/.35) 50%,transparent 70%);transform:translateX(-100%);animation:shine 4s ease-in-out infinite}
 @keyframes shine{60%,100%{transform:translateX(100%)}}
-.say:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgb(255 46 99/.5)}
+.say:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgb(var(--glow)/.5)}
 .say:active{transform:scale(.96)}
 .say svg{width:20px;height:20px}
 main{padding:calc(30px + env(safe-area-inset-top)) clamp(16px,3vw,44px) 120px;max-width:1300px;width:100%}
@@ -68,14 +79,14 @@ h3{font-size:15px;margin:0 0 12px;font-weight:600;color:var(--ink)}
 .g4{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
 .box{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(12px);transition:transform .35s var(--ease),border-color .3s,background .3s;position:relative}
 .box:hover{transform:translateY(-3px);border-color:rgb(255 255 255/.16);background:rgb(255 255 255/.06)}
-.box.hero{background:linear-gradient(135deg,rgb(255 106 61/.18),rgb(255 46 99/.08) 50%,rgb(76 201 240/.06));border-color:rgb(255 106 61/.25)}
+.box.hero{background:linear-gradient(135deg,rgb(255 106 61/.18),rgb(var(--glow)/.08) 50%,rgb(76 201 240/.06));border-color:rgb(255 106 61/.25)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
 .mut{color:var(--mut);font-size:14px}
 .btn{border:1px solid var(--line);background:var(--s2);border-radius:13px;padding:9px 15px;min-height:44px;font-weight:700;transition:transform .2s var(--ease),background .2s,border-color .2s}
 .btn:hover{background:rgb(255 255 255/.12);border-color:rgb(255 255 255/.18)}
 .btn:active{transform:scale(.95)}
-.btn.pri{background:var(--grad);border:0;color:#fff;box-shadow:0 6px 20px rgb(255 46 99/.3)}
+.btn.pri{background:var(--grad);border:0;color:var(--on);box-shadow:0 6px 20px rgb(var(--glow)/.3)}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:11px}
 .btn:disabled{opacity:.5}
@@ -111,7 +122,7 @@ section.enter .bar i{animation:grow 1s var(--ease) backwards .15s}
 .cal button:hover{transform:scale(1.04);background:var(--s2);z-index:1}
 .cal button.out{opacity:.3}
 .cal button.today{border-color:var(--a1);box-shadow:inset 0 0 0 1px var(--a1)}
-.cal button.sel{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 26px rgb(255 46 99/.35)}
+.cal button.sel{background:var(--grad);border-color:transparent;color:var(--on);box-shadow:0 10px 26px rgb(var(--glow)/.35)}
 .cal .n{font-weight:800;font-family:Unbounded;font-size:14px}
 .cal .ev{font-size:11.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgb(255 255 255/.08);border-radius:6px;padding:1px 5px}
 .cal .dots{display:none;gap:3px}
@@ -148,7 +159,7 @@ section.enter .ring .fg{animation:ring 1.2s var(--ease) backwards .2s}
 /* ai */
 .chat{display:flex;flex-direction:column;gap:12px;margin:16px 0}
 .msg{padding:13px 16px;border-radius:18px;white-space:pre-wrap;max-width:46em;animation:rise .4s var(--ease)}
-.msg.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+.msg.me{align-self:flex-end;background:var(--grad);color:var(--on);border-bottom-right-radius:6px}
 .msg.ai{background:var(--s2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .typing::after{content:"";display:inline-block;width:1.2em;text-align:start;animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
@@ -169,9 +180,9 @@ dialog h3{font-family:Unbounded;font-size:20px}
 .acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
 .preview li{align-items:flex-start;animation:rise .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*70ms)}
 .preview input{width:22px;min-height:22px;margin-top:3px;accent-color:var(--a1)}
-.mic{width:92px;height:92px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:grid;place-items:center;margin:14px auto 8px;position:relative;box-shadow:0 12px 34px rgb(255 46 99/.45);transition:transform .25s var(--ease)}
+.mic{width:92px;height:92px;border-radius:50%;border:0;background:var(--grad);color:var(--on);display:grid;place-items:center;margin:14px auto 8px;position:relative;box-shadow:0 12px 34px rgb(var(--glow)/.45);transition:transform .25s var(--ease)}
 .mic:active{transform:scale(.92)}
-.askmic.on{background:var(--grad);color:#fff;border-color:transparent;animation:pulse 1.2s ease-in-out infinite}
+.askmic.on{background:var(--grad);color:var(--on);border-color:transparent;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .mic svg{width:36px;height:36px;position:relative;z-index:1}
 .mic::before,.mic::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--a2);opacity:0}
@@ -241,7 +252,7 @@ dialog h3{font-family:Unbounded;font-size:20px}
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e63"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--a2)"/></linearGradient></defs></svg>
 <div class="app">
 <nav class="side">
   <div class="logo"><b><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg></b>Планер</div>
@@ -507,6 +518,9 @@ $('#memosDyn').addEventListener('click',e=>{const b=e.target.closest('[data-mdel
   if(b.dataset.medit){memoEdit=b.dataset.medit;rMemos();const t=$('#memoEdit');t.focus();t.setSelectionRange(t.value.length,t.value.length);return}
   if(b.hasAttribute('data-msave')){const t=$('#memoEdit').value.trim();if(!t)return toast('Нотатка порожня');const[c,id]=memoEdit.split(/:(.*)/);memoEdit=null;put(c,id,{...S[c][id],text:t});toast('Збережено');return}
   memoEdit=null;rMemos()});
+const ACCENTS=[['coral','Кораловий','#ff6a3d','#ff2e63'],['red','Червоний','#ff5a5f','#d90429'],['violet','Фіолетовий','#c084fc','#7c3aed'],['blue','Синій','#4cc9f0','#3a6df0'],['yellow','Жовтий','#ffd23f','#ff9f1c'],['green','Зелений','#3ddc97','#0ea5a4']];
+// localStorage paints the right colour before data loads; the profile copy carries it to the other devices
+function setAccent(k){k=k==='coral'?'':k||'';if((document.documentElement.dataset.accent||'')===k)return;document.documentElement.dataset.accent=k;try{localStorage.accent=k}catch{}document.querySelectorAll('.accs button').forEach(x=>x.setAttribute('aria-pressed',(k||'coral')===x.dataset.k))}
 function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(x=>x.status==='done');
   const saved=arr('goals').reduce((s,g)=>s+(g.saved||0),0),best=Math.max(0,...arr('habits').map(streak));
   $('#profileDyn').innerHTML=`<h2>Профіль</h2><div class="grid">
@@ -520,6 +534,7 @@ function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(
    <div><b>${arr('events').filter(e=>e.date>=monthStart()&&e.date<=addD(t,31)).length}</b><small>подій цього місяця</small></div>
    <div><b>${uah(saved)}</b><small>відкладено на цілі</small></div>
    <div><b>${best}</b><small>найдовша серія звички</small></div></div></div>
+  <div class="box"><h3>Тема</h3><p class="mut" style="margin:0">Колір акценту</p><div class="accs">${ACCENTS.map(([k,n,c1,c2])=>`<button data-pa="acc" data-k="${k}" title="${n}" aria-label="${n}" aria-pressed="${(document.documentElement.dataset.accent||'coral')===k}" style="--c1:${c1};--c2:${c2}"></button>`).join('')}</div></div>
   <div class="box"><h3>Нагадування в Telegram</h3><p class="mut" id="tgState">Перевіряю…</p>
    <button class="btn" data-pa="tg">Підключити Telegram</button></div>
   <div class="box"><h3>Монобанк</h3><p class="mut" id="monoState">Перевіряю…</p><div id="monoForm" hidden>
@@ -535,6 +550,7 @@ function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(
 $('#profileDyn').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;
   if(a==='save'){put('profile','me',{...(S.profile.me||{}),name:$('#pName').value.trim(),about:$('#pAbout').value.trim()});document.activeElement?.blur();toast('Збережено');hello()}
   else if(a==='tg')connectTg();
+  else if(a==='acc'){setAccent(b.dataset.k);put('profile','me',{...(S.profile.me||{}),accent:b.dataset.k})}
   else if(a==='mono'){const t=$('#monoTok').value.trim();if(t.length<20)return toast('Встав токен з api.monobank.ua');b.disabled=true;b.textContent='Підключаю…';
     const r=await mono('connect',{token:t});b.disabled=false;b.textContent='Підключити Монобанк';
     if(r.ok){$('#monoTok').value='';toast(r.imported?`Монобанк підключено, додано ${r.imported} записів за 30 днів`:'Монобанк підключено');monoState(1)}
@@ -558,7 +574,7 @@ function rHabits(){const h=arr('habits').sort((a,b)=>(a.ts||0)-(b.ts||0));
   $('#habitsDyn').innerHTML=`<div class="row"><h2 class="sp">Звички</h2><button class="btn pri" data-act="new" data-c="habits">+ Нова звичка</button></div>
   <div class="box">${h.length?'<ul class="list">'+h.map(x=>{const n14=Array.from({length:14},(_,i)=>x.days&&x.days[addD(today(),-i)]).filter(Boolean).length;return`<li style="flex-wrap:wrap"><button class="it" data-act="edit" data-c="habits" data-id="${esc(x.id)}"><b>${esc(x.title)}</b><small><span class="flame">🔥 ${streak(x)} дн. поспіль</span> · ${n14} з 14 днів</small></button>${habitDays(x)}</li>`}).join('')+'</ul>':'<p class="empty">Додай звички, які хочеш тримати: спорт, вода, читання, сон до 23:00…</p>'}</div>`}
 
-function render(){if(!loaded&&db)return;OWN=ownSet();const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{},memos:()=>{if(!(memoEdit&&document.activeElement?.id==='memoEdit'))rMemos()},profile:()=>{if(!$('#profileDyn').contains(document.activeElement))rProfile()}})[v]();hello();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
+function render(){if(!loaded&&db)return;if(S.profile.me?.accent)setAccent(S.profile.me.accent);OWN=ownSet();const v=view();({today:rToday,calendar:rCal,tasks:rTasks,goals:rGoals,money:rMoney,habits:rHabits,advisor:()=>{},memos:()=>{if(!(memoEdit&&document.activeElement?.id==='memoEdit'))rMemos()},profile:()=>{if(!$('#profileDyn').contains(document.activeElement))rProfile()}})[v]();hello();clearTimeout(render.p);render.p=setTimeout(()=>popId='',600)}
 const VIEWS=['today','calendar','tasks','goals','money','habits','advisor','memos','profile'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'today'};
 function movePill(){const a=$('.links a[aria-current]'),p=$('.pill');if(!a)return;p.style.width=a.offsetWidth+'px';p.style.height=a.offsetHeight+'px';p.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`}
