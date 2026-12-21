@@ -191,7 +191,10 @@ dialog h3{font-family:Unbounded;font-size:20px}
 #status{margin:0 0 14px}
 /* auth */
 #auth{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgb(8 9 13/.7);backdrop-filter:blur(16px)}
-#auth[hidden]{display:none}
+#auth[hidden],#wait[hidden]{display:none}
+#wait{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgb(8 9 13/.7);backdrop-filter:blur(16px)}
+.waitbox{width:min(420px,100%);background:#12141b;border:1px solid var(--line);border-radius:26px;padding:26px;animation:dlgIn .5s var(--ease)}
+.waitbox h2{margin:0 0 8px}
 #auth form{width:min(420px,100%);background:#12141b;border:1px solid var(--line);border-radius:26px;padding:26px;animation:dlgIn .5s var(--ease)}
 #auth h2{margin:0 0 6px}
 .top[hidden]{display:none}
@@ -339,6 +342,11 @@ dialog h3{font-family:Unbounded;font-size:20px}
   </div>
 </form></dialog>
 
+<div id="wait" hidden><div class="waitbox">
+  <h2 id="wTitle">Чекаємо підтвердження</h2>
+  <p class="mut" id="wText">Заявку на реєстрацію надіслано адміністратору. Щойно він підтвердить, планер відкриється.</p>
+  <div class="acts"><button class="btn pri" id="wCheck">Перевірити</button><button class="btn" id="wOut">Вийти</button></div>
+</div></div>
 <div id="auth" hidden><form id="authForm">
   <h2>Мій планер</h2><p class="mut" style="margin:0 0 8px">Увійди, щоб бачити свої дані на будь-якому пристрої.</p>
   <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required>
@@ -708,7 +716,16 @@ function makeDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogn
    async stop(){rec?.stop()}}}
 
 let booted=false;
-function boot(user){if(booted)return;booted=true;$('#auth').hidden=true;me=user;
+// Gate: only accounts the admin approved in Telegram get in (the database enforces the same rule).
+async function boot(user){if(booted)return;$('#auth').hidden=true;$('#status').hidden=true;
+  const{data:st,error}=await sb.rpc('my_status');if(booted)return;
+  if(error||st!=='approved'){$('#wait').hidden=false;
+    if(st==='rejected'){$('#wTitle').textContent='Доступ не надано';$('#wText').textContent='Адміністратор відхилив заявку для '+user.email+'.';$('#wCheck').hidden=true}
+    if(!boot.poll)boot.poll=setInterval(()=>boot(user),15000);return}
+  clearInterval(boot.poll);$('#wait').hidden=true;$('#status').hidden=false;start(user)}
+$('#wCheck').addEventListener('click',async()=>{const{data}=await sb.auth.getSession();if(data.session)boot(data.session.user)});
+$('#wOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+function start(user){if(booted)return;booted=true;me=user;
   db=makeDb(user.id);sample=makeSample();dict=makeDict();if(dict)wireDict();
   const timer=setTimeout(()=>$('#status').textContent='Дані поки не завантажились, перевір інтернет…',10000);
   let got=0;
@@ -723,7 +740,7 @@ else{
   $('#aShow').addEventListener('click',e=>{const on=$('#aPass').type==='password';$('#aPass').type=on?'text':'password';e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.setAttribute('aria-label',on?'Сховати пароль':'Показати пароль')});
   $('#authForm').addEventListener('submit',async e=>{e.preventDefault();msg('Входжу…');const{error}=await sb.auth.signInWithPassword(cred());msg(!error?'':/invalid login/i.test(error.message)?'Невірний email або пароль. Натисни на око, щоб побачити пароль, і перевір великі літери та розкладку.':/not confirmed/i.test(error.message)?'Email ще не підтверджений.':'Не вийшло: '+error.message)});
   $('#aUp').addEventListener('click',async()=>{if(!$('#authForm').reportValidity())return;msg('Реєструю…');const{data,error}=await sb.auth.signUp(cred());
-    msg(error?'Не вийшло: '+error.message:data.session?'':'Готово. Підтверди email з листа, потім увійди.')});
+    msg(error?'Не вийшло: '+error.message:data.session?'':'Заявку надіслано. Після підтвердження адміністратором можна буде увійти.')});
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
