@@ -306,8 +306,9 @@ dialog h3{font-family:Unbounded;font-size:20px}
 
 <div id="auth" hidden><form id="authForm">
   <h2>Мій планер</h2><p class="mut" style="margin:0 0 8px">Увійди, щоб бачити свої дані на будь-якому пристрої.</p>
-  <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required>
-  <label for="aPass">Пароль</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
+  <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <label for="aPass">Пароль</label><input id="aPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="6" required>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="aShow" style="width:auto;min-height:0">Показати пароль</label>
   <div class="acts"><button class="btn pri" id="aIn">Увійти</button><button type="button" class="btn" id="aUp">Зареєструватися</button></div>
   <p class="mut" id="aMsg"></p>
 </form></div>
@@ -634,8 +635,9 @@ if(!sb){$('#status').textContent='Сайт ще не підʼєднаний до
 else{
   sb.auth.getSession().then(({data})=>data.session?boot(data.session.user):($('#auth').hidden=false,$('#status').hidden=true));
   sb.auth.onAuthStateChange((ev,ses)=>{if(ses?.user)boot(ses.user)});
-  const msg=t=>$('#aMsg').textContent=t,cred=()=>({email:$('#aEmail').value.trim(),password:$('#aPass').value});
-  $('#authForm').addEventListener('submit',async e=>{e.preventDefault();msg('Входжу…');const{error}=await sb.auth.signInWithPassword(cred());msg(error?'Не вийшло: перевір email і пароль.':'')});
+  const msg=t=>$('#aMsg').textContent=t,cred=()=>({email:$('#aEmail').value.trim().toLowerCase(),password:$('#aPass').value});
+  $('#aShow').addEventListener('change',e=>$('#aPass').type=e.target.checked?'text':'password');
+  $('#authForm').addEventListener('submit',async e=>{e.preventDefault();msg('Входжу…');const{error}=await sb.auth.signInWithPassword(cred());msg(!error?'':/invalid login/i.test(error.message)?'Невірний email або пароль. Увімкни «Показати пароль» і перевір великі літери та розкладку.':/not confirmed/i.test(error.message)?'Email ще не підтверджений.':'Не вийшло: '+error.message)});
   $('#aUp').addEventListener('click',async()=>{if(!$('#authForm').reportValidity())return;msg('Реєструю…');const{data,error}=await sb.auth.signUp(cred());
     msg(error?'Не вийшло: '+error.message:data.session?'':'Готово. Підтверди email з листа, потім увійди.')});
   $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
