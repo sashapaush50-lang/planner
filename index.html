@@ -504,12 +504,12 @@ function rProfile(){const p=S.profile.me||{},t=today(),done=arr('tasks').filter(
   <div class="box"><h3>Акаунт</h3><p class="mut">${esc(me?.email||'')}</p>
    <label for="pNew">Новий пароль</label><input id="pNew" type="password" minlength="6" autocomplete="new-password" placeholder="Мінімум 6 символів">
    <div class="row" style="margin-top:10px"><button class="btn" data-pa="pass">Змінити пароль</button><button class="btn" data-pa="out">Вийти</button></div></div></div>`;
-  sb?.from('tg_links').select('chat_id').maybeSingle().then(({data})=>{const s=$('#tgState');if(s)s.textContent=data?.chat_id?'Підключено ✅ Нагадаю про події за день до і зранку в той день.':'Не підключено. Натисни кнопку, потім Start у боті.'})}
+  if(me)sb.from('tg_links').select('chat_id').maybeSingle().then(({data})=>{const s=$('#tgState');if(s)s.textContent=data?.chat_id?'Підключено ✅ Нагадаю про події за день до і зранку в той день.':'Не підключено. Натисни кнопку, потім Start у боті.'})}
 $('#profileDyn').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;
   if(a==='save'){put('profile','me',{...(S.profile.me||{}),name:$('#pName').value.trim(),about:$('#pAbout').value.trim()});document.activeElement?.blur();toast('Збережено');hello()}
   else if(a==='tg')connectTg();
   else if(a==='pass'){const pw=$('#pNew').value;if(pw.length<6)return toast('Пароль мінімум 6 символів');const{error}=await sb.auth.updateUser({password:pw});$('#pNew').value='';toast(error?'Не вийшло: '+error.message:'Пароль змінено')}
-  else if(a==='out'){await sb.auth.signOut();location.reload()}});
+  else if(a==='out')logout()});
 async function connectTg(){const w=window.open('about:blank','_blank'); // open now, before awaits, so the popup isn't blocked
   try{const code=crypto.randomUUID().replace(/-/g,'');
     const{error}=await sb.from('tg_links').upsert({user_id:me.id,code,updated_at:new Date().toISOString()});if(error)throw error;
@@ -724,7 +724,9 @@ async function boot(user){if(booted)return;$('#auth').hidden=true;$('#status').h
     if(!boot.poll)boot.poll=setInterval(()=>boot(user),15000);return}
   clearInterval(boot.poll);$('#wait').hidden=true;$('#status').hidden=false;start(user)}
 $('#wCheck').addEventListener('click',async()=>{const{data}=await sb.auth.getSession();if(data.session)boot(data.session.user)});
-$('#wOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+// Logout always lands on the sign-in screen, even if the network call fails.
+async function logout(){try{await sb.auth.signOut({scope:'local'})}catch{}Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k));location.replace(location.pathname)}
+$('#wOut').addEventListener('click',logout);
 function start(user){if(booted)return;booted=true;me=user;
   db=makeDb(user.id);sample=makeSample();dict=makeDict();if(dict)wireDict();
   const timer=setTimeout(()=>$('#status').textContent='Дані поки не завантажились, перевір інтернет…',10000);
@@ -735,7 +737,7 @@ function start(user){if(booted)return;booted=true;me=user;
 if(!sb){$('#status').textContent='Сайт ще не підʼєднаний до бази: заповни config.js.';loaded=1;render()}
 else{
   sb.auth.getSession().then(({data})=>data.session?boot(data.session.user):($('#auth').hidden=false,$('#status').hidden=true));
-  sb.auth.onAuthStateChange((ev,ses)=>{if(ses?.user)boot(ses.user)});
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'&&booted)location.replace(location.pathname);else if(ses?.user)boot(ses.user)});
   const msg=t=>$('#aMsg').textContent=t,cred=()=>({email:$('#aEmail').value.trim().toLowerCase(),password:$('#aPass').value});
   $('#aShow').addEventListener('click',e=>{const on=$('#aPass').type==='password';$('#aPass').type=on?'text':'password';e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.setAttribute('aria-label',on?'Сховати пароль':'Показати пароль')});
   $('#authForm').addEventListener('submit',async e=>{e.preventDefault();msg('Входжу…');const{error}=await sb.auth.signInWithPassword(cred());msg(!error?'':/invalid login/i.test(error.message)?'Невірний email або пароль. Натисни на око, щоб побачити пароль, і перевір великі літери та розкладку.':/not confirmed/i.test(error.message)?'Email ще не підтверджений.':'Не вийшло: '+error.message)});
