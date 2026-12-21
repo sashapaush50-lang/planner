@@ -537,6 +537,7 @@ function openVoice(){$('#vResult').innerHTML='';$('#vApply').hidden=true;$('#vPa
   $('#micBtn').hidden=!dict;$('#micHint').textContent=dict?'Натисни мікрофон і говори':'Голос тут недоступний: натисни мікрофон на клавіатурі телефона і продиктуй, або просто напиши.';
   $('#vdlg').showModal()}
 $('#vClose').addEventListener('click',()=>{dict?.stop?.().catch(()=>{});$('#vdlg').close()});
+$('#vdlg').addEventListener('close',()=>{$('#vText').value='';$('#vResult').innerHTML='';$('#vApply').hidden=true;parsed=[]});
 $('#micBtn').addEventListener('click',()=>{if(!dict)return;
   if($('#micBtn').classList.contains('on')){dict.stop().catch(()=>{});return}
   dict.start().catch(e=>{$('#micHint').textContent=e?.code==='not_granted'?'Мікрофон не дозволено. Можна писати текстом.':'Не вдалося увімкнути мікрофон.'})});
